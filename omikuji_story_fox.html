@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>⛩️ 感性おみくじ診断（ストーリー）</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --card:#12141a;
+      --muted:#a8b0c0;
+      --text:#f3f5ff;
+      --line:#232838;
+      --accent:#ffd48a;
+      --accent2:#a6e3ff;
+      --good:#b9ffb0;
+      --white:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(255,212,138,.14), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(166,227,255,.12), transparent 55%),
+        radial-gradient(1000px 700px at 50% 95%, rgba(185,255,176,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{width:min(980px, 100%);}
+    .top{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .brand{display:flex; flex-direction:column; gap:6px;}
+    .brand h1{margin:0;font-size:22px;letter-spacing:.03em;}
+    .brand p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;max-width:58ch;}
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      border-radius:18px;
+      overflow:hidden;
+      position:relative;
+    }
+    .inner{padding:18px;}
+    .row{display:flex;gap:14px;flex-wrap:wrap;}
+    .left{flex: 1 1 520px;}
+    .right{flex: 1 1 280px;}
+
+    .panel{
+      background:rgba(0,0,0,.20);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .status{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.20);
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+    }
+    .bar{
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .35s ease;
+    }
+
+    .q{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid rgba(255,255,255,.10);
+    }
+    .q h2{
+      margin:0 0 8px;
+      font-size:18px;
+      line-height:1.45;
+    }
+    .q .desc{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.55;
+    }
+    .opts{display:grid;gap:10px;}
+    button.opt{
+      text-align:left;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      cursor:pointer;
+      transition: transform .06s ease, border-color .18s ease, background .18s ease;
+      line-height:1.55;
+      font-size:14px;
+    }
+    button.opt:hover{
+      border-color: rgba(255,212,138,.45);
+      background: rgba(255,212,138,.07);
+    }
+    button.opt:active{ transform: translateY(1px); }
+
+    .sideTitle{margin:0 0 10px;font-size:14px;color:var(--muted);letter-spacing:.03em;}
+    .note{font-size:13px;line-height:1.6;color:var(--muted);}
+    .smallbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+    .btn{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      cursor:pointer;
+      font-size:13px;
+    }
+    .btn:hover{ border-color: rgba(166,227,255,.45); background: rgba(166,227,255,.06); }
+
+    .hidden{display:none;}
+
+    .result h2{ font-size:20px; margin:0 0 6px; }
+    .result .fortune{
+      display:inline-flex;
+      gap:8px; align-items:center;
+      margin:6px 0 14px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(185,255,176,.06);
+      color: var(--good);
+      font-size:12px;
+    }
+    .section{
+      border-top:1px solid rgba(255,255,255,.10);
+      padding-top:12px;
+      margin-top:12px;
+    }
+    .section h3{margin:0 0 6px;font-size:14px;letter-spacing:.02em;}
+    .section p{
+      margin:0;
+      color:var(--text);
+      opacity:.92;
+      line-height:1.7;
+      font-size:14px;
+      white-space:pre-wrap;
+    }
+    .footer{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;}
+    textarea{
+      width:100%;
+      min-height:90px;
+      resize:vertical;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    /* ====== Fox Flash Animation Overlay ====== */
+    .fx-overlay{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,255,255,0);
+      opacity:0;
+      z-index:50;
+    }
+    .fx-overlay.active{
+      opacity:1;
+      animation: overlayIn 1.4s ease forwards;
+    }
+    @keyframes overlayIn{
+      0%   { background:rgba(255,255,255,0); }
+      25%  { background:rgba(255,255,255,0.05); }
+      55%  { background:rgba(255,255,255,0.85); }
+      100% { background:rgba(255,255,255,1); }
+    }
+
+    .fox{
+      width:min(220px, 45vw);
+      filter: drop-shadow(0 0 0 rgba(255,255,255,0));
+      opacity:0;
+      transform: scale(.92);
+    }
+    .fx-overlay.active .fox{
+      opacity:1;
+      animation: foxGlow 1.05s ease forwards;
+    }
+    @keyframes foxGlow{
+      0%{
+        opacity:0;
+        transform: scale(.92);
+        filter: drop-shadow(0 0 0 rgba(255,255,255,0));
+      }
+      35%{
+        opacity:1;
+        transform: scale(1.0);
+        filter: drop-shadow(0 0 18px rgba(255,255,255,.65)) drop-shadow(0 0 52px rgba(255,255,255,.35));
+      }
+      70%{
+        opacity:1;
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 34px rgba(255,255,255,.95)) drop-shadow(0 0 90px rgba(255,255,255,.55));
+      }
+      100%{
+        opacity:0;
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 0 rgba(255,255,255,0));
+      }
+    }
+
+    /* White fade-out to reveal result */
+    .fade-from-white{
+      animation: fadeFromWhite .55s ease forwards;
+    }
+    @keyframes fadeFromWhite{
+      0%{ filter: brightness(10); }
+      100%{ filter: brightness(1); }
+    }
+
+    /* Tiny "scene" header line (story continuity) */
+    .scene{
+      margin:0 0 10px;
+      color:rgba(255,255,255,.85);
+      font-size:12px;
+      line-height:1.5;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <h1>⛩️ 感性おみくじ診断（ストーリー）</h1>
+        <p>森の奥で見つけた不思議な鳥居。あなたはくぐり、白い狐に導かれます。正解はありません。心が少し動いた選択肢を選んでください。</p>
+      </div>
+    </div>
+
+    <div class="card" id="cardRoot">
+      <!-- FX overlay (fox glow -> whiteout) -->
+      <div class="fx-overlay" id="fxOverlay" aria-hidden="true">
+        <!-- simple white fox SVG silhouette -->
+        <svg class="fox" viewBox="0 0 512 512" role="img" aria-label="白い狐">
+          <path fill="#fff" d="M256 46c-34 0-72 18-104 52-14-16-34-30-60-40 4 30 2 59-8 86-18 49-64 86-64 154 0 75 63 137 146 137 32 0 62-9 86-25 24 16 54 25 86 25 83 0 146-62 146-137 0-68-46-105-64-154-10-27-12-56-8-86-26 10-46 24-60 40-32-34-70-52-104-52zm-89 120c17 0 31 14 31 31s-14 31-31 31-31-14-31-31 14-31 31-31zm178 0c17 0 31 14 31 31s-14 31-31 31-31-14-31-31 14-31 31-31zm-89 64c46 0 84 28 84 62 0 14-6 28-16 39-8 9-20 17-34 21l0 34c0 12-10 22-22 22s-22-10-22-22l0-34c-14-4-26-12-34-21-10-11-16-25-16-39 0-34 38-62 84-62z"/>
+        </svg>
+      </div>
+
+      <div class="inner">
+        <div class="row">
+          <div class="left">
+            <!-- QUIZ -->
+            <div id="quiz" class="panel">
+              <div class="status">
+                <div class="pill" id="stepPill">質問 1 / 8</div>
+                <div class="pill muted" id="hintPill">物語の続きを選んでね</div>
+              </div>
+              <div class="bar" aria-label="progress">
+                <div id="barFill"></div>
+              </div>
+
+              <div class="q" id="qBox">
+                <div class="scene" id="sceneLine">—— 旅のはじまり ——</div>
+                <h2 id="qTitle">読み込み中…</h2>
+                <p class="desc" id="qDesc"></p>
+                <div class="opts" id="opts"></div>
+              </div>
+            </div>
+
+            <!-- RESULT -->
+            <div id="result" class="panel hidden result">
+              <h2 id="rTitle">結果</h2>
+              <div class="fortune" id="rFortune">運勢：—</div>
+
+              <div class="section">
+                <h3>今のあなたの感性</h3>
+                <p id="rNow"></p>
+              </div>
+
+              <div class="section">
+                <h3>心がけ</h3>
+                <p id="rCare"></p>
+              </div>
+
+              <div class="section">
+                <h3>今月のことば</h3>
+                <p id="rWord"></p>
+              </div>
+
+              <div class="section">
+                <h3>ご縁の気配</h3>
+                <p id="rEn"></p>
+              </div>
+
+              <div class="section">
+                <h3>結び</h3>
+                <p id="rEnd"></p>
+              </div>
+
+              <div class="smallbtns">
+                <button class="btn" id="copyBtn">結果をコピー</button>
+                <button class="btn" id="restartBtn">もう一度ひく</button>
+              </div>
+
+              <div class="section">
+                <h3 class="muted">コピー用テキスト</h3>
+                <textarea id="shareText" readonly></textarea>
+                <div class="footer">※「運勢」は良し悪しではなく、今の心の状態を表す目安です。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="right">
+            <div class="panel">
+              <div class="sideTitle">この診断について</div>
+              <div class="note">
+                ・質問は「鳥居→白い狐→祠→おみくじ」の一続きの物語です。<br/>
+                ・各選択肢で8タイプ（太陽／月／狐／風／雪／花／水／影）に点数が入ります。<br/>
+                ・最後は <b>白い狐が光ってホワイトアウト</b> → 結果が表示されます。
+              </div>
+              <div class="smallbtns">
+                <button class="btn" id="skipToResultBtn" title="デモ用：すぐ結果を見る">デモ：ランダム結果</button>
+              </div>
+              <div class="footer">
+                HTML1枚で動作。画像素材なし（SVG内蔵）。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 8 types keys
+      const TYPES = ["sun","moon","fox","wind","snow","flower","water","shadow"];
+
+      // Results (日本語版・8タイプ)
+      const RESULTS = {
+        sun: {
+          title: "🌸 太陽みくじ",
+          fortune: "大吉",
+          now: "あなたの心には、あたたかな光が宿っています。\n強く主張しなくても、その存在だけで\n周囲を安心させる力を持っています。",
+          care: "・無理に明るく振る舞わなくて大丈夫\n・あなたの自然なやさしさを信じて",
+          word: "「灯」\n小さな光でも、闇をやわらかく照らします。",
+          en: "あなたの穏やかさに惹かれる人が現れやすい時。\n静かな信頼がゆっくり育ちます。",
+          end: "あなたの光は、すでに足りています。"
+        },
+        moon: {
+          title: "🌙 月みくじ",
+          fortune: "中吉",
+          now: "今のあなたは、夜のように静かな心。\n外の音が少し遠ざかり、\n本当の気持ちが見えやすくなっています。",
+          care: "・一人の時間を大切に\n・感じすぎる自分を責めないこと",
+          word: "「静」\n静けさは、弱さではなく深さです。",
+          en: "急がない関係が心を守ります。\n距離のある優しさが鍵。",
+          end: "夜があるから、朝はやってきます。"
+        },
+        fox: {
+          title: "🦊 狐みくじ",
+          fortune: "吉",
+          now: "あなたはとても感覚の鋭い人。\n人の心の揺れに自然と気づき、\n空気を読む力を持っています。",
+          care: "・すべてを理解しようとしなくていい\n・本音を守ることも大切",
+          word: "「縁」\n見えないつながりほど、大切なものです。",
+          en: "不思議と同じ感性の人と出会いやすい時。",
+          end: "あなたの直感は、よく道を知っています。"
+        },
+        wind: {
+          title: "🌬️ 風みくじ",
+          fortune: "吉",
+          now: "あなたの心は、風のように動いています。\n同じ場所より、\n今の自分に合う流れを求めています。",
+          care: "・変わることを恐れない\n・心が軽くなる選択を",
+          word: "「流」\n止まらなくていい。流れていい。",
+          en: "偶然の出会いが新しい刺激を運びます。",
+          end: "風は、必要な場所へあなたを運びます。"
+        },
+        snow: {
+          title: "❄️ 雪みくじ",
+          fortune: "小吉",
+          now: "あなたは感情を静かに抱く人。\n表に出さなくても、\n心の奥はとても深く澄んでいます。",
+          care: "・無理に説明しなくていい\n・あなたの美意識を大切に",
+          word: "「澄」\n静かな心は、強さでもあります。",
+          en: "少人数との深いつながりが吉。",
+          end: "溶けるまでの時間も、美しさです。"
+        },
+        flower: {
+          title: "🌸 花みくじ",
+          fortune: "吉",
+          now: "あなたの心には、やわらかな香りがあります。\n気づかぬうちに\n人を安心させている存在です。",
+          care: "・与えすぎないこと\n・自分にも同じやさしさを",
+          word: "「和」\nやさしさは、調和から生まれます。",
+          en: "穏やかな関係が心を満たします。",
+          end: "あなたが咲く場所は、必ずあります。"
+        },
+        water: {
+          title: "💧 水みくじ",
+          fortune: "中吉",
+          now: "あなたの心は水のように揺れています。\n影響を受けやすい分、\n回復する力も強い人です。",
+          care: "・感情をため込まない\n・流すことを許して",
+          word: "「巡」\n感情は巡り、やがて落ち着きます。",
+          en: "理解し合える人との再会の暗示。",
+          end: "流れた先に、穏やかさがあります。"
+        },
+        shadow: {
+          title: "🌑 影みくじ",
+          fortune: "末吉",
+          now: "あなたは静かに世界を見つめる人。\n言葉にならない部分に\n大切な真実を感じ取ります。",
+          care: "・孤独を否定しない\n・無理に明るくならなくていい",
+          word: "「観」\n見つめる力は、才能です。",
+          en: "深く理解し合える縁がゆっくり近づきます。",
+          end: "影があるから、光がわかります。"
+        }
+      };
+
+      // Story continuity lines (short, shown above each question)
+      const SCENES = [
+        "—— 森の奥、鳥居の前 ——",
+        "—— 鳥居の向こう側 ——",
+        "—— 道の途中、音が近づく ——",
+        "—— 白い狐が現れる ——",
+        "—— 雨が降り、空気が変わる ——",
+        "—— 小さな祠（ほこら） ——",
+        "—— 祠の声、問いかけ ——",
+        "—— 出口、おみくじ結び ——"
+      ];
+
+      // Story questions (8 questions, 3 choices each)
+      // Each choice adds points to one or more types.
+      const QUESTIONS = [
+        {
+          title: "あなたは森の奥で、不思議な鳥居を見つけました。なぜか強く惹かれ、そっとくぐります。\nその先に広がっていたのは――",
+          desc: "心が少しでも惹かれた景色を選んでください。",
+          options: [
+            { text: "あたたかな光が差し込む道", score: { sun: 2, flower: 1 } },
+            { text: "月明かりだけの静かな森", score: { moon: 2, shadow: 1 } },
+            { text: "風が強く吹く開けた場所", score: { wind: 2, water: 1 } },
+          ]
+        },
+        {
+          title: "足元に、小さく光るものが落ちていました。拾い上げると、手のひらに“気配”が残ります。\nそれは――",
+          desc: "安心できるものを選んでください。",
+          options: [
+            { text: "ぬくもりのある灯りの欠片", score: { sun: 2, flower: 1 } },
+            { text: "冷たく澄んだ結晶", score: { snow: 2, moon: 1 } },
+            { text: "揺れる水のしずく", score: { water: 2, fox: 1 } },
+          ]
+        },
+        {
+          title: "その世界を進むと、遠くから音が聞こえてきます。\nあなたの心が落ち着いたのはどれ？",
+          desc: "耳が選ぶものは、心の居場所です。",
+          options: [
+            { text: "やさしい人の声（ぬくもり）", score: { flower: 2, sun: 1 } },
+            { text: "遠い鈴の音（静けさ）", score: { moon: 2, shadow: 1 } },
+            { text: "風や水の自然の音（流れ）", score: { wind: 1, water: 2 } },
+          ]
+        },
+        {
+          title: "木々の間から、白い狐が現れました。\n狐は何も言わず、ただあなたを見つめています。\nあなたは――",
+          desc: "ここで“距離感”が出ます。",
+          options: [
+            { text: "そっと目を合わせて、会釈する", score: { fox: 2, shadow: 1 } },
+            { text: "怖がらせないように、少し離れて見守る", score: { snow: 2, moon: 1 } },
+            { text: "狐の歩く方へ、自然についていく", score: { wind: 2, water: 1 } },
+          ]
+        },
+        {
+          title: "狐に導かれるように歩いていると、雨が降り始めました。\nそのとき、あなたの心に近い感覚は？",
+          desc: "“良い悪い”じゃなく、自然に起きる感覚を。",
+          options: [
+            { text: "守られているようで安心する", score: { flower: 2, water: 1 } },
+            { text: "静かで少し切ない気持ちになる", score: { moon: 2, snow: 1 } },
+            { text: "空気が変わって、少しわくわくする", score: { wind: 2, sun: 1 } },
+          ]
+        },
+        {
+          title: "雨上がり、狐が小さな祠の前で立ち止まりました。\n祠の中には一枚の紙――そこに書かれていた言葉は？",
+          desc: "直感で選んでOKです。",
+          options: [
+            { text: "「やさしさ」", score: { flower: 2, sun: 1 } },
+            { text: "「静けさ」", score: { moon: 2, shadow: 1 } },
+            { text: "「自由」", score: { wind: 2, fox: 1 } },
+          ]
+        },
+        {
+          title: "祠の奥から、声が聞こえます。\n「今、あなたが一番大切にしたいものは何ですか？」",
+          desc: "理想じゃなく、今の心に近いものを。",
+          options: [
+            { text: "誰かとのつながり（ぬくもり）", score: { flower: 2, sun: 1 } },
+            { text: "自分の心の安らぎ（整え）", score: { moon: 2, snow: 1 } },
+            { text: "新しい流れや変化（動き）", score: { wind: 2, water: 1 } },
+          ]
+        },
+        {
+          title: "出口の近くに、おみくじを結ぶ場所がありました。\n狐は一度だけ振り返ります。\nあなたは、おみくじをどんなふうに結びますか？",
+          desc: "最後の所作は、あなたの“心の癖”です。",
+          options: [
+            { text: "丁寧に整えて結ぶ", score: { snow: 1, sun: 1, shadow: 1 } },
+            { text: "静かに祈ってから結ぶ", score: { moon: 2, flower: 1 } },
+            { text: "風にまかせるように結ぶ", score: { wind: 2, fox: 1 } },
+          ]
+        }
+      ];
+
+      // State
+      let idx = 0;
+      let scores = {};
+      resetScores();
+
+      // Elements
+      const cardRoot = document.getElementById("cardRoot");
+      const fxOverlay = document.getElementById("fxOverlay");
+
+      const quizEl = document.getElementById("quiz");
+      const resEl  = document.getElementById("result");
+      const stepPill = document.getElementById("stepPill");
+      const barFill = document.getElementById("barFill");
+      const qTitle = document.getElementById("qTitle");
+      const qDesc  = document.getElementById("qDesc");
+      const optsEl = document.getElementById("opts");
+      const sceneLine = document.getElementById("sceneLine");
+
+      const rTitle = document.getElementById("rTitle");
+      const rFortune = document.getElementById("rFortune");
+      const rNow = document.getElementById("rNow");
+      const rCare = document.getElementById("rCare");
+      const rWord = document.getElementById("rWord");
+      const rEn = document.getElementById("rEn");
+      const rEnd = document.getElementById("rEnd");
+      const shareText = document.getElementById("shareText");
+
+      const copyBtn = document.getElementById("copyBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const skipToResultBtn = document.getElementById("skipToResultBtn");
+
+      function resetScores(){
+        scores = {};
+        TYPES.forEach(t => scores[t] = 0);
+      }
+
+      function render(){
+        const total = QUESTIONS.length;
+        stepPill.textContent = `質問 ${idx + 1} / ${total}`;
+        barFill.style.width = `${(idx / total) * 100}%`;
+
+        sceneLine.textContent = SCENES[idx] || "—— ——";
+
+        const q = QUESTIONS[idx];
+        qTitle.textContent = q.title;
+        qDesc.textContent = q.desc || "";
+        optsEl.innerHTML = "";
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "opt";
+          btn.type = "button";
+          btn.innerHTML = `<strong>${String.fromCharCode(65+i)}｜</strong> ${escapeHtml(opt.text)}`;
+          btn.addEventListener("click", () => choose(opt.score));
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function choose(scoreObj){
+        // add points
+        for(const [k,v] of Object.entries(scoreObj)){
+          if(scores[k] == null) scores[k] = 0;
+          scores[k] += v;
+        }
+        idx++;
+        if(idx >= QUESTIONS.length){
+          barFill.style.width = "100%";
+          // Trigger fox flash animation then show result
+          transitionToResult();
+        } else {
+          render();
+        }
+      }
+
+      function pickWinner(){
+        let max = -Infinity;
+        for(const t of TYPES) max = Math.max(max, scores[t]);
+
+        const ties = TYPES.filter(t => scores[t] === max);
+        return ties[Math.floor(Math.random() * ties.length)];
+      }
+
+      function transitionToResult(){
+        // lock buttons
+        [...document.querySelectorAll("button.opt")].forEach(b => b.disabled = true);
+
+        // show overlay animation
+        fxOverlay.classList.add("active");
+
+        // at whiteout peak, swap to result behind it
+        // overlay hits full white at ~1.4s; we switch around ~1.05s
+        setTimeout(() => {
+          quizEl.classList.add("hidden");
+          resEl.classList.remove("hidden");
+          showResultContent();
+          // give a tiny "fade from white"
+          cardRoot.classList.add("fade-from-white");
+          setTimeout(()=> cardRoot.classList.remove("fade-from-white"), 600);
+        }, 1050);
+
+        // remove overlay after it completes
+        setTimeout(() => {
+          fxOverlay.classList.remove("active");
+          // reset overlay opacity/background by forcing reflow next time
+          void fxOverlay.offsetWidth;
+        }, 1550);
+      }
+
+      function showResultContent(){
+        const key = pickWinner();
+        const r = RESULTS[key];
+
+        rTitle.textContent = `${r.title}`;
+        rFortune.textContent = `運勢：${r.fortune}`;
+        rNow.textContent = r.now;
+        rCare.textContent = r.care;
+        rWord.textContent = r.word;
+        rEn.textContent = r.en;
+        rEnd.textContent = r.end;
+
+        const share =
+`⛩️ 感性おみくじ診断（ストーリー）
+
+【${r.title}】（${r.fortune}）
+
+■ 今のあなたの感性
+${r.now}
+
+■ 心がけ
+${r.care}
+
+■ 今月のことば
+${r.word}
+
+■ ご縁の気配
+${r.en}
+
+■ 結び
+${r.end}
+
+※このおみくじは未来を決めるものではなく、今の心に寄り添う言葉です。`;
+        shareText.value = share;
+      }
+
+      function restart(){
+        idx = 0;
+        resetScores();
+        resEl.classList.add("hidden");
+        quizEl.classList.remove("hidden");
+        render();
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        try{
+          await navigator.clipboard.writeText(shareText.value);
+          copyBtn.textContent = "コピーしました！";
+          setTimeout(()=> copyBtn.textContent = "結果をコピー", 1200);
+        } catch(e){
+          shareText.focus();
+          shareText.select();
+          document.execCommand("copy");
+          copyBtn.textContent = "コピーしました！";
+          setTimeout(()=> copyBtn.textContent = "結果をコピー", 1200);
+        }
+      });
+
+      restartBtn.addEventListener("click", restart);
+
+      skipToResultBtn.addEventListener("click", () => {
+        resetScores();
+        for(let i=0;i<QUESTIONS.length;i++){
+          const t = TYPES[Math.floor(Math.random()*TYPES.length)];
+          scores[t] += 2;
+        }
+        idx = QUESTIONS.length;
+        transitionToResult();
+      });
+
+      function escapeHtml(str){
+        return String(str)
+          .replaceAll("&","&amp;")
+          .replaceAll("<","&lt;")
+          .replaceAll(">","&gt;")
+          .replaceAll('"',"&quot;")
+          .replaceAll("'","&#039;");
+      }
+
+      // init
+      render();
+    </script>
+  </div>
+</body>
+</html>
